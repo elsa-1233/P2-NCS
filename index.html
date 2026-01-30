@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>代詞小冒險 - 學習他、她、牠、它</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap');
+        body {
+            font-family: 'Noto+Sans+TC', sans-serif;
+            background-color: #f0f9ff;
+        }
+        .card-hover:hover {
+            transform: scale(1.05);
+            transition: all 0.2s ease-in-out;
+        }
+        .correct-anim {
+            animation: bounce 0.5s ease-in-out;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="game-container" class="max-w-2xl w-full bg-white rounded-3xl shadow-2xl p-8 text-center">
+        <!-- 標題區 -->
+        <h1 class="text-4xl font-bold text-blue-600 mb-4">🌟 代詞小冒險 🌟</h1>
+        <p class="text-gray-600 mb-8 text-lg">幫助小精靈找回正確的代詞吧！</p>
+
+        <!-- 分數與進度 -->
+        <div class="flex justify-between items-center mb-6">
+            <div class="bg-blue-100 px-4 py-2 rounded-full text-blue-700 font-bold">
+                分數: <span id="score">0</span>
+            </div>
+            <div class="bg-purple-100 px-4 py-2 rounded-full text-purple-700 font-bold">
+                關卡: <span id="current-level">1</span> / 10
+            </div>
+        </div>
+
+        <!-- 題目顯示區 -->
+        <div id="question-box" class="mb-10 p-10 bg-yellow-50 rounded-2xl border-4 border-dashed border-yellow-300">
+            <div id="image-placeholder" class="text-6xl mb-6">🖼️</div>
+            <h2 id="question-text" class="text-3xl font-bold text-gray-800">
+                ( 正在載入題目... )
+            </h2>
+        </div>
+
+        <!-- 選項按鈕區 -->
+        <div class="grid grid-cols-2 gap-4 mb-8">
+            <button onclick="checkAnswer('他')" class="card-hover bg-blue-500 hover:bg-blue-600 text-white text-3xl font-bold py-6 rounded-2xl shadow-lg transition">他</button>
+            <button onclick="checkAnswer('她')" class="card-hover bg-pink-500 hover:bg-pink-600 text-white text-3xl font-bold py-6 rounded-2xl shadow-lg transition">她</button>
+            <button onclick="checkAnswer('牠')" class="card-hover bg-green-500 hover:bg-green-600 text-white text-3xl font-bold py-6 rounded-2xl shadow-lg transition">牠</button>
+            <button onclick="checkAnswer('它')" class="card-hover bg-orange-500 hover:bg-orange-600 text-white text-3xl font-bold py-6 rounded-2xl shadow-lg transition">它</button>
+        </div>
+
+        <!-- 提示訊息 -->
+        <div id="feedback" class="h-12 text-2xl font-bold mb-4"></div>
+
+        <!-- 重新開始按鈕 (初始隱藏) -->
+        <button id="restart-btn" onclick="startGame()" class="hidden bg-indigo-600 text-white px-8 py-3 rounded-xl text-xl font-bold hover:bg-indigo-700">
+            再玩一次
+        </button>
+    </div>
+
+    <script>
+        const gameData = [
+            { text: "小明正在看書，___很專心。", answer: "他", emoji: "👦", hint: "小明是男孩" },
+            { text: "這是一隻小貓，___在睡覺。", answer: "牠", emoji: "🐱", hint: "貓咪是動物" },
+            { text: "小紅愛唱歌，___唱得真好聽。", answer: "她", emoji: "👧", hint: "小紅是女孩" },
+            { text: "書桌上有一支筆，___是紅色的。", answer: "它", emoji: "✏️", hint: "筆是物品" },
+            { text: "爸爸正在做飯，___很辛苦。", answer: "他", emoji: "👨", hint: "爸爸是男性" },
+            { text: "森林裡有隻小鹿，___跑得很快。", answer: "牠", emoji: "🦌", hint: "小鹿是動物" },
+            { text: "那是一個皮球，___滾下坡了。", answer: "它", emoji: "⚽", hint: "球是物品" },
+            { text: "老師正在講課，___非常有耐心。", answer: "她", emoji: "👩‍🏫", hint: "這是一位女老師" },
+            { text: "小狗在花園玩，___很開心。", answer: "牠", emoji: "🐶", hint: "狗是動物" },
+            { text: "天空有一朵雲，___像棉花糖。", answer: "它", emoji: "☁️", hint: "雲是自然物" }
+        ];
+
+        let score = 0;
+        let currentLevel = 0;
+        let canClick = true;
+
+        function startGame() {
+            score = 0;
+            currentLevel = 0;
+            canClick = true;
+            document.getElementById('score').innerText = score;
+            document.getElementById('current-level').innerText = 1;
+            document.getElementById('restart-btn').classList.add('hidden');
+            document.getElementById('feedback').innerText = "";
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const data = gameData[currentLevel];
+            document.getElementById('question-text').innerText = data.text.replace("___", "（　）");
+            document.getElementById('image-placeholder').innerText = data.emoji;
+            document.getElementById('current-level').innerText = currentLevel + 1;
+        }
+
+        function checkAnswer(choice) {
+            if (!canClick) return;
+            
+            const data = gameData[currentLevel];
+            const feedbackEl = document.getElementById('feedback');
+            const questionBox = document.getElementById('question-box');
+
+            if (choice === data.answer) {
+                score += 10;
+                document.getElementById('score').innerText = score;
+                feedbackEl.innerText = "太棒了！答對了 🎉";
+                feedbackEl.className = "h-12 text-2xl font-bold mb-4 text-green-500";
+                questionBox.classList.add('correct-anim');
+            } else {
+                feedbackEl.innerText = `不對喔，${data.hint} 💡`;
+                feedbackEl.className = "h-12 text-2xl font-bold mb-4 text-red-500";
+            }
+
+            canClick = false;
+
+            setTimeout(() => {
+                questionBox.classList.remove('correct-anim');
+                feedbackEl.innerText = "";
+                canClick = true;
+                currentLevel++;
+
+                if (currentLevel < gameData.length) {
+                    showQuestion();
+                } else {
+                    endGame();
+                }
+            }, 2000);
+        }
+
+        function endGame() {
+            document.getElementById('question-text').innerText = `遊戲結束！你的總分是：${score}`;
+            document.getElementById('image-placeholder').innerText = "🏆";
+            document.getElementById('restart-btn').classList.remove('hidden');
+            canClick = false;
+        }
+
+        // 初始化
+        window.onload = startGame;
+    </script>
+</body>
+</html>
